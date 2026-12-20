@@ -1,14 +1,52 @@
+#
+#services:
+#  app:
+#    build: .
+#    container_name: spring-app
+#    ports:
+#      - "8080:8080"
+#    environment:
+#      DB_URL: jdbc:mysql://db:3306/chtntodo
+#      DB_USERNAME: root
+#      DB_PASSWORD: "2828"
+#    depends_on:
+#      db:
+#        condition: service_healthy
+#
+#  db:
+#    image: mysql:8.0
+#    container_name: mysql-db
+#    environment:
+#      MYSQL_ROOT_PASSWORD: "2828"
+#      MYSQL_DATABASE: chtntodo
+#    volumes:
+#      - mysql-data:/var/lib/mysql
+#    healthcheck:
+#      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p2828"]
+#      interval: 5s
+#      timeout: 5s
+#      retries: 10
+#
+#volumes:
+#  mysql-data:
+
 
 services:
   app:
+#    image: ${DOCKERHUB_USERNAME}/chetantodo-app:latest  we are commentieng these for local testing
     build: .
+    image: chetantodo-app:local
     container_name: spring-app
+    restart: unless-stopped
+
     ports:
       - "8080:8080"
+
     environment:
       DB_URL: jdbc:mysql://db:3306/chtntodo
       DB_USERNAME: root
-      DB_PASSWORD: "2828"
+      DB_PASSWORD: ${DB_PASSWORD}
+
     depends_on:
       db:
         condition: service_healthy
@@ -16,16 +54,23 @@ services:
   db:
     image: mysql:8.0
     container_name: mysql-db
+    restart: unless-stopped
+
     environment:
-      MYSQL_ROOT_PASSWORD: "2828"
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: chtntodo
+
     volumes:
       - mysql-data:/var/lib/mysql
+
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p2828"]
-      interval: 5s
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping -h 127.0.0.1 -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent'
+      interval: 10s
       timeout: 5s
       retries: 10
+      start_period: 30s
 
 volumes:
   mysql-data:
