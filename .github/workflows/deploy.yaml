@@ -126,8 +126,10 @@ jobs:
 #            docker compose up -d --no-build --remove-orphans
 #            docker image prune -f
 
-          script: set -e
-            cd /opt/chetantodo
-            docker compose pull app
-            docker compose up -d --no-build --remove-orphans
+          script: |
+            docker pull ${{secrets.DOCKER_USERNAME}}/${{env.IMAGE_NAME}}:latest
+            docker stop chetantodo-app || true
+            docker rn chetantodo-app || true
+            docker run -d --name spring-boot-app --restart unless-stoped -p 8080:8080 ${{secrets.DOCKER_USERNAME}}/spring-boot-app:latest
             docker image prune -f
+          
